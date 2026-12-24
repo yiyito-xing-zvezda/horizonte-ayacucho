@@ -38,7 +38,8 @@ section{padding:44px 0}.luna{background:var(--no);--pan:#18233f;--ln:#344469;--m
 .tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:16px}th,td{text-align:left;padding:7px 12px 7px 0;border-bottom:1px solid var(--ln);white-space:nowrap}th{color:var(--mu);font-weight:400}td button{padding:1px 9px;min-height:32px}
 .src{padding:0;list-style:none;columns:2 380px;column-gap:44px;margin:0}.src li{break-inside:avoid;margin:0 0 14px}
 @media(max-width:900px){.two,.lu{grid-template-columns:minmax(0,1fr)}.grp{grid-template-columns:minmax(0,1fr)}.clk{text-align:left}section{padding:32px 0}}
-#yr{width:110px;font-size:24px;font-weight:700;background:var(--pi);color:var(--ti);padding:3px 12px;border-color:var(--ac)}.yb{display:flex;gap:6px}#c.act{outline:3px solid var(--ac);outline-offset:-3px}
+#yr,#dn{width:110px;font-size:24px;font-weight:700;background:var(--pi);color:var(--ti);padding:3px 12px;border-color:var(--ac)}.yb{display:flex;gap:6px}#c.act{outline:3px solid var(--ac);outline-offset:-3px}
+#dn{width:74px}
 
 #c{cursor:grab;touch-action:none}#c:active{cursor:grabbing}
 </style></head><body>
@@ -50,7 +51,8 @@ section{padding:44px 0}.luna{background:var(--no);--pan:#18233f;--ln:#344469;--m
 <label>Velocidad<select id="spd"><option value="5">5 min/s</option><option value="20" selected>20 min/s</option><option value="60">1 h/s</option><option value="d">1 día por paso, misma hora</option></select></label>
 <label class="gr">Hora local (UTC−5)<input id="hr" type="range" min="0" max="24" step="0.0083333"></label>
 <label class="gr">Día del año<input id="dy" type="range" min="1" max="365" step="1"></label></div>
-<div class="row"><label for="yr">Año: escríbelo aquí<span class="yb"><input id="yr" type="text" inputmode="numeric" maxlength="4" autocomplete="off" aria-describedby="ye"><select id="er" aria-label="Era"><option value="d">d.C.</option><option value="a">a.C.</option></select></span></label><button data-y="-100">−100</button><button data-y="-1">−1</button><button data-y="1">+1</button><button data-y="100">+100</button><button id="now">Ahora mismo</button><span id="ye" class="mu" role="status" style="align-self:center"></span></div>
+<div class="row"><label for="dn">Día y mes<span class="yb"><input id="dn" type="text" inputmode="numeric" maxlength="2" autocomplete="off" aria-describedby="ye"><select id="ms" aria-label="Mes"></select></span></label><button data-dd="-1">−1 día</button><button data-dd="1">+1 día</button>
+<label for="yr">Año<span class="yb"><input id="yr" type="text" inputmode="numeric" maxlength="4" autocomplete="off" aria-describedby="ye"><select id="er" aria-label="Era"><option value="d">d.C.</option><option value="a">a.C.</option></select></span></label><button data-y="-1">−1 año</button><button data-y="1">+1 año</button><button id="now">Ahora mismo</button><span id="ye" class="mu" role="status" style="align-self:center"></span></div>
 
 <div class="row"><button data-d="jun">Solsticio de junio</button><button data-d="sep">Equinoccio de septiembre</button><button data-d="dec">Solsticio de diciembre</button><button data-d="mar">Equinoccio de marzo</button><button data-p="0">Próxima luna nueva</button><button data-p="180">Próxima luna llena</button></div>
 <h2 style="margin-top:30px">Qué mostrar</h2><div class="row" style="margin-top:0"><button id="lr">Como al inicio</button><button id="l1">Mostrar todo</button><button id="l0">Ocultar todo</button></div><div id="ly"></div>
@@ -164,7 +166,7 @@ function toggles(G){$('ly').innerHTML=G.map(([t,L])=>`<div class="grp"><b>${t}</
   $('l1').onclick=()=>{all.forEach(b=>setOn(b.id,1));draw()};$('l0').onclick=()=>{all.forEach(b=>setOn(b.id,0));draw()};$('lr').onclick=()=>{all.forEach(b=>setOn(b.id,+b.dataset.o));draw()}}
 document.fonts?.load('14px "Alegreya Sans"').then(()=>draw(),()=>{});
 /* año: se aplica mientras se escribe; 1 a.C. = año astronómico 0 */
-function showYear(){if(document.activeElement===$('yr'))return;$('yr').value=S.year>0?S.year:1-S.year;$('er').value=S.year>0?'d':'a'}
+function showYear(){showDay();if(document.activeElement===$('yr'))return;$('yr').value=S.year>0?S.year:1-S.year;$('er').value=S.year>0?'d':'a'}
 function setYear(y){S.year=Math.max(-1000,Math.min(3000,y));S.doy=Math.min(S.doy,leap(S.year)?366:365);$('ye').textContent='';upd()}
 function readYear(){const v=$('yr').value.trim(),n=+v;if(n>1001&&n<=3000&&document.activeElement===$('yr'))$('er').value='d';const a=$('er').value==='a',y=a?1-n:n;if(!/^\d+$/.test(v)||n<1||y<-1000||y>3000){$('ye').textContent='Escribe un año entre 1001 a.C. y 3000 d.C.';return}setYear(y)}
 let yt;$('yr').oninput=()=>{clearTimeout(yt);yt=setTimeout(readYear,500)};$('yr').onfocus=()=>$('yr').select();
@@ -172,6 +174,17 @@ $('yr').onkeydown=k=>{if(k.key==='Enter'){clearTimeout(yt);readYear();$('yr').bl
 $('yr').onblur=()=>{clearTimeout(yt);readYear();$('ye').textContent='';showYear()};$('er').onchange=()=>{if($('er').value==='a'&&+$('yr').value>1001){$('yr').focus();$('ye').textContent='Ahora escribe el año a.C. (hasta 1001).'}else{readYear();showYear()}};
 document.querySelectorAll('[data-y]').forEach(b=>b.onclick=()=>{setYear(S.year+ +b.dataset.y);showYear()});
 $('now').onclick=()=>{const f=fromJD(Date.now()/864e5+2440587.5);S.year=f.y;S.doy=f.doy;S.hour=f.h;stop();upd();showYear()};
+/* día y mes: también se aplican mientras se escriben */
+const MM=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'],mdays=()=>[31,leap(S.year)?29:28,31,30,31,30,31,31,30,31,30,31];
+$('ms').innerHTML=MM.map((m,i)=>`<option value="${i}">${m}</option>`).join('');
+function showDay(){if(document.activeElement===$('dn'))return;let d=S.doy,i=0;const L=mdays();while(d>L[i])d-=L[i++];$('dn').value=d;$('ms').value=i}
+function readDay(){const v=$('dn').value.trim(),d=+v,i=+$('ms').value,L=mdays();if(!/^\d+$/.test(v)||d<1||d>L[i]){$('ye').textContent=`${MM[i][0].toUpperCase()+MM[i].slice(1)} de ese año va del 1 al ${L[i]}.`;return}
+  $('ye').textContent='';S.doy=L.slice(0,i).reduce((a,b)=>a+b,0)+d;upd()}
+let dt;$('dn').oninput=()=>{clearTimeout(dt);dt=setTimeout(readDay,500)};$('dn').onfocus=()=>$('dn').select();
+$('dn').onkeydown=k=>{if(k.key==='Enter'){clearTimeout(dt);readDay();$('dn').blur()}};
+$('dn').onblur=()=>{clearTimeout(dt);readDay();showDay()};
+$('ms').onchange=()=>{const n=mdays()[+$('ms').value];if(+$('dn').value>n)$('dn').value=n;readDay()};
+document.querySelectorAll('[data-dd]').forEach(b=>b.onclick=()=>{if(b.dataset.dd==='1')nextDay();else if(--S.doy<1){S.year--;S.doy=leap(S.year)?366:365}upd()});
 
 toggles([['Estrellas',[['kS','Estrellas','#fff7e6','pt',1],['kN','Nombres','#fbf1e4','line',1],['kC','Constelaciones','#9db4de','line',1],['kCn','Nombres de constelación','#9db4de','line',0]]],
 ['Líneas del cielo',[['kQ','Ecuador celeste','#7fd4f0','line',1],['kEc','Eclíptica','#ff8a5c','line',1],['kR','Meridiano','#d9b3f5','dash',1],['kPo','Polos y eje','#d9b3f5','dot',1],['kZ','Cenit y nadir','#ffffff','pt',1],['kG','Cuadrícula ecuatorial','#ffffff80','line',0]]],
