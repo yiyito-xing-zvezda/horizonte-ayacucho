@@ -40,17 +40,19 @@ section{padding:44px 0}.luna{background:var(--no);--pan:#18233f;--ln:#344469;--m
 @media(max-width:900px){.two,.lu{grid-template-columns:minmax(0,1fr)}.grp{grid-template-columns:minmax(0,1fr)}.clk{text-align:left}section{padding:32px 0}}
 #yr,#dn{width:110px;font-size:24px;font-weight:700;background:var(--pi);color:var(--ti);padding:3px 12px;border-color:var(--ac)}.yb{display:flex;gap:6px}#c.act{outline:3px solid var(--ac);outline-offset:-3px}
 #dn{width:74px}
+.bar{background:var(--pan);border-top:1px solid var(--ln)}.bar .w{display:flex;align-items:center;gap:10px 22px;padding-top:9px;padding-bottom:9px}.bar label{flex-direction:row;align-items:center;gap:10px;white-space:nowrap}.bar select{background:var(--bg);width:150px}.bar .gr input{flex:1;width:auto}
+@media(max-width:900px){.bar .w{flex-wrap:wrap}.bar label:has(#spd){flex:1;font-size:0;gap:0}.bar select{width:100%;font-size:17px}.bar .gr{flex:1 1 100%}.bar .gr input{min-height:28px}}
 
 #c{cursor:grab;touch-action:none}#c:active{cursor:grabbing}
 </style></head><body>
 <header><div class="w"><div><nav><a href="index.html">Horizonte 360°</a><a href="esfera.html" aria-current="page">Esfera celeste</a></nav><h1>La esfera celeste, vista desde Ayacucho</h1><div class="mu" id="sub">Latitud −12.940807°, longitud −74.269637°. El borde de cerros es el perfil real calculado.</div></div><div class="clk"><div class="big" id="hl"></div><div><span id="dl"></span> de <span id="yl"></span></div></div></div></header>
+<div class="bar"><div class="w"><button id="play" title="También con la barra espaciadora">▶ Animar</button>
+<label>Velocidad<select id="spd"><option value="5">5 min/s</option><option value="20" selected>20 min/s</option><option value="60">1 h/s</option><option value="d">1 día por paso, misma hora</option></select></label>
+<label class="gr">Hora local (UTC−5)<input id="hr" type="range" min="0" max="24" step="0.0083333"></label>
+<label class="gr">Día del año<input id="dy" type="range" min="1" max="365" step="1"></label></div></div>
 <div id="stage"><canvas id="c"></canvas></div><div class="tj"></div>
 <div class="w"><div class="row"><button id="vi">Desde dentro</button><button id="vo">Desde fuera</button><span id="hint" class="mu" style="flex:1 1 260px;align-self:center"></span></div>
 <div class="row"><button data-zm="0.75" aria-label="Acercar">Acercar +</button><button data-zm="1.333" aria-label="Alejar">Alejar −</button></div><div class="row" id="dirs"><span class="mu" style="align-self:center">Mirar hacia</span><button data-l="0,25">N</button><button data-l="90,25">E</button><button data-l="180,25">S</button><button data-l="270,25">O</button><button data-l="0,89">Cenit</button><button data-l="sun">Sol</button><button data-l="moon">Luna</button></div>
-<div class="row"><button id="play">▶ Animar</button>
-<label>Velocidad<select id="spd"><option value="5">5 min/s</option><option value="20" selected>20 min/s</option><option value="60">1 h/s</option><option value="d">1 día por paso, misma hora</option></select></label>
-<label class="gr">Hora local (UTC−5)<input id="hr" type="range" min="0" max="24" step="0.0083333"></label>
-<label class="gr">Día del año<input id="dy" type="range" min="1" max="365" step="1"></label></div>
 <div class="row"><label for="dn">Día y mes<span class="yb"><input id="dn" type="text" inputmode="numeric" maxlength="2" autocomplete="off" aria-describedby="ye"><select id="ms" aria-label="Mes"></select></span></label><button data-dd="-1">−1 día</button><button data-dd="1">+1 día</button>
 <label for="yr">Año<span class="yb"><input id="yr" type="text" inputmode="numeric" maxlength="4" autocomplete="off" aria-describedby="ye"><select id="er" aria-label="Era"><option value="d">d.C.</option><option value="a">a.C.</option></select></span></label><button data-y="-1">−1 año</button><button data-y="1">+1 año</button><button id="now">Ahora mismo</button><span id="ye" class="mu" role="status" style="align-self:center"></span></div>
 
@@ -185,6 +187,7 @@ $('dn').onkeydown=k=>{if(k.key==='Enter'){clearTimeout(dt);readDay();$('dn').blu
 $('dn').onblur=()=>{clearTimeout(dt);readDay();showDay()};
 $('ms').onchange=()=>{const n=mdays()[+$('ms').value];if(+$('dn').value>n)$('dn').value=n;readDay()};
 document.querySelectorAll('[data-dd]').forEach(b=>b.onclick=()=>{if(b.dataset.dd==='1')nextDay();else if(--S.doy<1){S.year--;S.doy=leap(S.year)?366:365}upd()});
+document.addEventListener('keydown',e=>{if(e.code==='Space'&&!/INPUT|SELECT|BUTTON|A/.test(e.target.tagName)){e.preventDefault();$('play').click()}});
 
 toggles([['Estrellas',[['kS','Estrellas','#fff7e6','pt',1],['kN','Nombres','#fbf1e4','line',1],['kC','Constelaciones','#9db4de','line',1],['kCn','Nombres de constelación','#9db4de','line',0]]],
 ['Líneas del cielo',[['kQ','Ecuador celeste','#7fd4f0','line',1],['kEc','Eclíptica','#ff8a5c','line',1],['kR','Meridiano','#d9b3f5','dash',1],['kPo','Polos y eje','#d9b3f5','dot',1],['kZ','Cenit y nadir','#ffffff','pt',1],['kG','Cuadrícula ecuatorial','#ffffff80','line',0]]],
@@ -193,7 +196,7 @@ toggles([['Estrellas',[['kS','Estrellas','#fff7e6','pt',1],['kN','Nombres','#fbf
 function basis(){ // ejes de pantalla: derecha, arriba, y f = hacia donde se mira (dentro) o hacia la cámara (fuera)
   const f=S.in?V(S.az,S.el):V(S.yaw,S.pit),a=S.in?S.az:S.yaw,r=S.in?V(a+90,0):V(a-90,0),e=S.in?S.el:S.pit;
   B={f,r,u:[-Math.sin(e*R)*Math.sin(a*R),-Math.sin(e*R)*Math.cos(a*R),Math.cos(e*R)]}}
-function size(){const w=$('stage').clientWidth,d=devicePixelRatio||1;W=w;H=Math.round(Math.max(380,Math.min(w,innerHeight*.74)));cv.style.height=H+'px';if(cv.width!==Math.round(W*d)||cv.height!==Math.round(H*d)){cv.width=Math.round(W*d);cv.height=Math.round(H*d)}g.setTransform(d,0,0,d,0,0);cx=W/2;cy=H/2;
+function size(){const w=$('stage').clientWidth,d=devicePixelRatio||1;W=w;H=Math.round(Math.max(380,Math.min(w,innerHeight*.64)));cv.style.height=H+'px';if(cv.width!==Math.round(W*d)||cv.height!==Math.round(H*d)){cv.width=Math.round(W*d);cv.height=Math.round(H*d)}g.setTransform(d,0,0,d,0,0);cx=W/2;cy=H/2;
   K=S.in?Math.max(W,H)/2/(2*Math.tan(S.fov*R/4)):Math.min(W,H)*.43*S.zoom}
 function pr(v){const x=dot(v,B.r),y=dot(v,B.u),z=dot(v,B.f);if(S.in){const k=2*K/(1+Math.max(z,-.9999));return[cx+x*k,cy-y*k,z]}return[cx+x*K,cy-y*K,z]}
 const ZC=-.35; // dentro: límite trasero para trazos

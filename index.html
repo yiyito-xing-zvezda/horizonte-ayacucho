@@ -40,15 +40,17 @@ section{padding:44px 0}.luna{background:var(--no);--pan:#18233f;--ln:#344469;--m
 @media(max-width:900px){.two,.lu{grid-template-columns:minmax(0,1fr)}.grp{grid-template-columns:minmax(0,1fr)}.clk{text-align:left}section{padding:32px 0}}
 #yr,#dn{width:110px;font-size:24px;font-weight:700;background:var(--pi);color:var(--ti);padding:3px 12px;border-color:var(--ac)}.yb{display:flex;gap:6px}#c.act{outline:3px solid var(--ac);outline-offset:-3px}
 #dn{width:74px}
+.bar{background:var(--pan);border-top:1px solid var(--ln)}.bar .w{display:flex;align-items:center;gap:10px 22px;padding-top:9px;padding-bottom:9px}.bar label{flex-direction:row;align-items:center;gap:10px;white-space:nowrap}.bar select{background:var(--bg);width:150px}.bar .gr input{flex:1;width:auto}
+@media(max-width:900px){.bar .w{flex-wrap:wrap}.bar label:has(#spd){flex:1;font-size:0;gap:0}.bar select{width:100%;font-size:17px}.bar .gr{flex:1 1 100%}.bar .gr input{min-height:28px}}
 
 </style></head><body>
 <header><div class="w"><div><nav><a href="index.html" aria-current="page">Horizonte 360°</a><a href="esfera.html">Esfera celeste</a></nav><h1>El horizonte de Ayacucho</h1><div class="mu" id="sub"></div></div><div class="clk"><div class="big" id="hl"></div><div><span id="dl"></span> de <span id="yl"></span></div></div></div></header>
-<div id="stage"><canvas id="c"></canvas><div id="msg">Preparando…</div></div><div class="tj"></div>
-<div class="w"><div id="read" class="mu">Pasa el cursor por el panorama para leer azimut y elevación. Arrastra para girar. Haz clic en el cielo y usa la rueda, o los botones + y −, para acercar.</div>
-<div class="row"><button id="play">▶ Animar</button>
+<div class="bar"><div class="w"><button id="play" title="También con la barra espaciadora">▶ Animar</button>
 <label>Velocidad<select id="spd"><option value="5">5 min/s</option><option value="20" selected>20 min/s</option><option value="60">1 h/s</option><option value="d">1 día por paso, misma hora</option></select></label>
 <label class="gr">Hora local (UTC−5)<input id="hr" type="range" min="0" max="24" step="0.0083333"></label>
-<label class="gr">Día del año<input id="dy" type="range" min="1" max="365" step="1"></label></div>
+<label class="gr">Día del año<input id="dy" type="range" min="1" max="365" step="1"></label></div></div>
+<div id="stage"><canvas id="c"></canvas><div id="msg">Preparando…</div></div><div class="tj"></div>
+<div class="w"><div id="read" class="mu">Pasa el cursor por el panorama para leer azimut y elevación. Arrastra para girar. Haz clic en el cielo y usa la rueda, o los botones + y −, para acercar.</div>
 <div class="row"><label for="dn">Día y mes<span class="yb"><input id="dn" type="text" inputmode="numeric" maxlength="2" autocomplete="off" aria-describedby="ye"><select id="ms" aria-label="Mes"></select></span></label><button data-dd="-1">−1 día</button><button data-dd="1">+1 día</button>
 <label for="yr">Año<span class="yb"><input id="yr" type="text" inputmode="numeric" maxlength="4" autocomplete="off" aria-describedby="ye"><select id="er" aria-label="Era"><option value="d">d.C.</option><option value="a">a.C.</option></select></span></label><button data-y="-1">−1 año</button><button data-y="1">+1 año</button><button id="now">Ahora mismo</button><span id="ye" class="mu" role="status" style="align-self:center"></span></div>
 
@@ -104,6 +106,7 @@ $('dn').onkeydown=k=>{if(k.key==='Enter'){clearTimeout(dt);readDay();$('dn').blu
 $('dn').onblur=()=>{clearTimeout(dt);readDay();showDay()};
 $('ms').onchange=()=>{const n=mdays()[+$('ms').value];if(+$('dn').value>n)$('dn').value=n;readDay()};
 document.querySelectorAll('[data-dd]').forEach(b=>b.onclick=()=>{if(b.dataset.dd==='1')nextDay();else if(--S.doy<1){S.year--;S.doy=leap(S.year)?366:365}upd()});
+document.addEventListener('keydown',e=>{if(e.code==='Space'&&!/INPUT|SELECT|BUTTON|A/.test(e.target.tagName)){e.preventDefault();$('play').click()}});
 
 toggles([['Estrellas',[['kE','Estrellas','#fff7e6','pt',1],['kN','Nombres','#fbf1e4','line',1],['kC','Constelaciones','#9db4de','line',1],['kCn','Nombres de constelación','#9db4de','line',0],['kD','También de día','#8fd0ff','pt',0]]],
 ['Sol',[['kSo','Sol','#ffeeb0','pt',1],['kH','Recorrido del día','#ffc928','line',1],['kJ','Solsticio de junio','#7fd4f0','dash',1],['kQ','Equinoccios','#fbf1e4','dash',1],['kX','Solsticio de diciembre','#ff8a5c','dash',1]]],
@@ -257,7 +260,7 @@ const ystr=y=>y>0?y+' d.C.':(1-y)+' a.C.';
 
 /* ---------- dibujo ---------- */
 const cv=$('c'),g=cv.getContext('2d');let W=0,H=0,ppd=1;
-function size(){const w=$('stage').clientWidth,dp=devicePixelRatio||1;W=w;ppd=W/S.fov;H=Math.round(Math.min(Math.max(360,innerHeight*.64),(90-S.el0)*ppd));cv.style.height=H+'px';cv.width=W*dp;cv.height=H*dp;g.setTransform(dp,0,0,dp,0,0)}
+function size(){const w=$('stage').clientWidth,dp=devicePixelRatio||1;W=w;ppd=W/S.fov;H=Math.round(Math.min(Math.max(360,innerHeight*.6),(90-S.el0)*ppd));cv.style.height=H+'px';cv.width=W*dp;cv.height=H*dp;g.setTransform(dp,0,0,dp,0,0)}
 const dx=az=>mod(az-S.az0+180,360)-180,X=az=>W/2+dx(az)*ppd,Y=el=>H-(el-S.el0)*ppd;
 const lerp=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t),css=c=>`rgb(${c.map(Math.round)})`;
 function skyCol(s){const K=[[-18,[9,13,26],[14,20,36]],[-8,[22,32,66],[74,70,96]],[0,[62,98,150],[232,164,110]],[10,[84,140,200],[190,212,226]]];
