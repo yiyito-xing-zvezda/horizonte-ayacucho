@@ -42,6 +42,9 @@ section{padding:44px 0}.luna{background:var(--no);--pan:#18233f;--ln:#344469;--m
 #dn{width:74px}
 .bar{background:var(--pan);border-top:1px solid var(--ln)}.bar .w{display:flex;align-items:center;gap:10px 22px;padding-top:9px;padding-bottom:9px}.bar label{flex-direction:row;align-items:center;gap:10px;white-space:nowrap}.bar select{background:var(--bg);width:150px}.bar .gr input{flex:1;width:auto}
 @media(max-width:900px){.bar .w{flex-wrap:wrap}.bar label:has(#spd){flex:1;font-size:0;gap:0}.bar select{width:100%;font-size:17px}.bar .gr{flex:1 1 100%}.bar .gr input{min-height:28px}}
+#tip{position:absolute;left:0;top:0;pointer-events:none;display:flex;flex-direction:column;background:#3b0a17f0;border-left:4px solid var(--tq);padding:7px 13px 8px;line-height:1.3;white-space:nowrap}#tip[hidden]{display:none}#tip b{font-size:20px}#tip span{font-size:15px;color:var(--mu)}
+.ctl{padding-top:12px}.ctl #read,.ctl #hint{margin:0 0 12px;min-height:0;padding:0}.ctl .grp{grid-template-columns:140px minmax(0,1fr)}.ctl .grp>div{align-items:center}.ctl button.on{font-weight:700}.ctl h2{margin-top:40px!important}
+@media(max-width:900px){.ctl .grp{grid-template-columns:minmax(0,1fr)}.grp>b{padding-top:0}}
 
 #c{cursor:grab;touch-action:none}#c:active{cursor:grabbing}
 </style></head><body>
@@ -50,13 +53,14 @@ section{padding:44px 0}.luna{background:var(--no);--pan:#18233f;--ln:#344469;--m
 <label>Velocidad<select id="spd"><option value="5">5 min/s</option><option value="20" selected>20 min/s</option><option value="60">1 h/s</option><option value="d">1 día por paso, misma hora</option></select></label>
 <label class="gr">Hora local (UTC−5)<input id="hr" type="range" min="0" max="24" step="0.0083333"></label>
 <label class="gr">Día del año<input id="dy" type="range" min="1" max="365" step="1"></label></div></div>
-<div id="stage"><canvas id="c"></canvas></div><div class="tj"></div>
-<div class="w"><div class="row"><button id="vi">Desde dentro</button><button id="vo">Desde fuera</button><span id="hint" class="mu" style="flex:1 1 260px;align-self:center"></span></div>
-<div class="row"><button data-zm="0.75" aria-label="Acercar">Acercar +</button><button data-zm="1.333" aria-label="Alejar">Alejar −</button></div><div class="row" id="dirs"><span class="mu" style="align-self:center">Mirar hacia</span><button data-l="0,25">N</button><button data-l="90,25">E</button><button data-l="180,25">S</button><button data-l="270,25">O</button><button data-l="0,89">Cenit</button><button data-l="sun">Sol</button><button data-l="moon">Luna</button></div>
-<div class="row"><label for="dn">Día y mes<span class="yb"><input id="dn" type="text" inputmode="numeric" maxlength="2" autocomplete="off" aria-describedby="ye"><select id="ms" aria-label="Mes"></select></span></label><button data-dd="-1">−1 día</button><button data-dd="1">+1 día</button>
-<label for="yr">Año<span class="yb"><input id="yr" type="text" inputmode="numeric" maxlength="4" autocomplete="off" aria-describedby="ye"><select id="er" aria-label="Era"><option value="d">d.C.</option><option value="a">a.C.</option></select></span></label><button data-y="-1">−1 año</button><button data-y="1">+1 año</button><button id="now">Ahora mismo</button><span id="ye" class="mu" role="status" style="align-self:center"></span></div>
-
-<div class="row"><button data-d="jun">Solsticio de junio</button><button data-d="sep">Equinoccio de septiembre</button><button data-d="dec">Solsticio de diciembre</button><button data-d="mar">Equinoccio de marzo</button><button data-p="0">Próxima luna nueva</button><button data-p="180">Próxima luna llena</button></div>
+<div id="stage"><canvas id="c"></canvas><div id="tip" hidden></div></div><div class="tj"></div>
+<div class="w ctl"><p id="hint" class="mu"></p>
+<div class="grp"><b>Punto de vista</b><div><button id="vi">Desde dentro</button><button id="vo">Desde fuera</button></div></div>
+<div class="grp" id="dirs"><b>Mirar hacia</b><div><button data-l="0,25">Norte</button><button data-l="90,25">Este</button><button data-l="180,25">Sur</button><button data-l="270,25">Oeste</button><button data-l="0,89">Cenit</button><button data-l="sun">Sol</button><button data-l="moon">Luna</button></div></div>
+<div class="grp"><b>Acercamiento</b><div><button data-zm="0.75">Acercar +</button><button data-zm="1.333">Alejar −</button></div></div>
+<div class="grp"><b>Fecha</b><div><label for="dn"><span class="yb"><input id="dn" aria-label="Día" type="text" inputmode="numeric" maxlength="2" autocomplete="off" aria-describedby="ye"><select id="ms" aria-label="Mes"></select></span></label><button data-dd="-1">−1 día</button><button data-dd="1">+1 día</button>
+<label for="yr"><span class="yb"><input id="yr" aria-label="Año" type="text" inputmode="numeric" maxlength="4" autocomplete="off" aria-describedby="ye"><select id="er" aria-label="Era"><option value="d">d.C.</option><option value="a">a.C.</option></select></span></label><button data-y="-1">−1 año</button><button data-y="1">+1 año</button><button id="now">Ahora mismo</button><span id="ye" class="mu" role="status" style="align-self:center"></span></div></div>
+<div class="grp"><b>Fechas clave</b><div><button data-d="mar">Equinoccio de marzo</button><button data-d="jun">Solsticio de junio</button><button data-d="sep">Equinoccio de septiembre</button><button data-d="dec">Solsticio de diciembre</button><button data-p="0">Próxima luna nueva</button><button data-p="180">Próxima luna llena</button></div></div>
 <h2 style="margin-top:30px">Qué mostrar</h2><div class="row" style="margin-top:0"><button id="lr">Como al inicio</button><button id="l1">Mostrar todo</button><button id="l0">Ocultar todo</button></div><div id="ly"></div>
 <div style="height:30px"></div></div>
 <section class="luna"><div class="w"><div class="lu" style="margin:0"><canvas id="mo" width="420" height="420"></canvas><div><div id="mn" class="big"></div><div id="mi"></div><div id="si" class="mu"></div><p id="mb"></p><p id="mx"></p></div></div></div></section><div class="tj"></div>
@@ -160,7 +164,7 @@ const loc=v=>{const a=v[0]*ct+v[1]*st,b=-v[0]*st+v[1]*ct;return[b,cl*v[2]-sl*a,s
 let ep=null,SC,LC,CC;function epoch(){const e=Math.round(S.year/2);if(ep===e)return;ep=e;const jd=JD(S.year,180,12),f=(ra,de)=>{const q=starPos(['',ra,de,0,0],jd);return eqv(q.ra,q.dec)};
   SC=[...STARS.map(s=>{const q=starPos(s,jd);return{v:eqv(q.ra,q.dec),m:s[5],n:s[5]<1.65||s[0]==='Alcyone'?s[0]:''}}),...CAT.map(s=>({v:f(s[0],s[1]),m:s[2],b:s[3]}))];LC=LIN.map(l=>l.map(p=>f(p[0],p[1])));CC=CON.map(c=>({n:c[0],v:f(c[1],c[2])}))}
 
-const cv=$('c'),g=cv.getContext('2d');let W=0,H=0,K=1,cx=0,cy=0,B;
+let mp0=null;const cv=$('c'),g=cv.getContext('2d');let W=0,H=0,K=1,cx=0,cy=0,B;
 /* capas: un botón por elemento; su muestra de color sirve de leyenda */
 const on=k=>$(k).getAttribute('aria-pressed')==='true',setOn=(k,v)=>$(k).setAttribute('aria-pressed',!!v);
 function toggles(G){$('ly').innerHTML=G.map(([t,L])=>`<div class="grp"><b>${t}</b><div>${L.map(([k,n,c,s,o])=>`<button class="tg" id="${k}" data-s="${s}" data-o="${o}" aria-pressed="${!!o}" style="--k:${c}"><i></i>${n}</button>`).join('')}</div></div>`).join('');
@@ -188,11 +192,14 @@ $('dn').onblur=()=>{clearTimeout(dt);readDay();showDay()};
 $('ms').onchange=()=>{const n=mdays()[+$('ms').value];if(+$('dn').value>n)$('dn').value=n;readDay()};
 document.querySelectorAll('[data-dd]').forEach(b=>b.onclick=()=>{if(b.dataset.dd==='1')nextDay();else if(--S.doy<1){S.year--;S.doy=leap(S.year)?366:365}upd()});
 document.addEventListener('keydown',e=>{if(e.code==='Space'&&!/INPUT|SELECT|BUTTON|A/.test(e.target.tagName)){e.preventDefault();$('play').click()}});
+/* medida junto al puntero */
+function tip(h,x,y){const t=$('tip');if(!h||!on('kT')){t.hidden=true;return}t.innerHTML=h;t.hidden=false;const w=$('stage').clientWidth,H=$('stage').clientHeight,a=t.offsetWidth,b=t.offsetHeight;
+  t.style.left=(x+18+a>w?Math.max(4,x-18-a):x+18)+'px';t.style.top=Math.max(4,y+18+b>H?y-18-b:y+18)+'px'}
 
 toggles([['Estrellas',[['kS','Estrellas','#fff7e6','pt',1],['kN','Nombres','#fbf1e4','line',1],['kC','Constelaciones','#9db4de','line',1],['kCn','Nombres de constelación','#9db4de','line',0]]],
 ['Líneas del cielo',[['kQ','Ecuador celeste','#7fd4f0','line',1],['kEc','Eclíptica','#ff8a5c','line',1],['kR','Meridiano','#d9b3f5','dash',1],['kPo','Polos y eje','#d9b3f5','dot',1],['kZ','Cenit y nadir','#ffffff','pt',1],['kG','Cuadrícula ecuatorial','#ffffff80','line',0]]],
 ['Sol y Luna',[['kSo','Sol','#ffeeb0','pt',1],['kPs','Recorrido del Sol','#ffc928','dash',1],['kMo','Luna','#f6f2e2','pt',1],['kPm','Recorrido de la Luna','#dfe6f2','dot',1]]],
-['Suelo',[['kA','Rumbos y grados','#ffc928','pt',1],['kB','Ver bajo el horizonte','#b8705a','pt',0]]]]);
+['Suelo',[['kT','Medida del puntero','#4fc9b8','pt',1],['kA','Rumbos y grados','#ffc928','pt',1],['kB','Ver bajo el horizonte','#b8705a','pt',0]]]]);
 function basis(){ // ejes de pantalla: derecha, arriba, y f = hacia donde se mira (dentro) o hacia la cámara (fuera)
   const f=S.in?V(S.az,S.el):V(S.yaw,S.pit),a=S.in?S.az:S.yaw,r=S.in?V(a+90,0):V(a-90,0),e=S.in?S.el:S.pit;
   B={f,r,u:[-Math.sin(e*R)*Math.sin(a*R),-Math.sin(e*R)*Math.cos(a*R),Math.cos(e*R)]}}
@@ -229,7 +236,8 @@ function objects(side,sun,moon,mp,star){
   g.globalAlpha=1}
 function poly(vs){g.beginPath();vs.forEach((v,i)=>{const p=pr(v);i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1])});g.closePath()}
 const CARD=[['N',0],['NE',45],['E',90],['SE',135],['S',180],['SO',225],['O',270],['NO',315]];
-function draw(){$('yl').textContent=ystr(S.year);size();basis();epoch();const jd=JD(S.year,S.doy,S.hour);setLST(jd);
+function draw(){draw0();measure()}
+function draw0(){$('yl').textContent=ystr(S.year);size();basis();epoch();const jd=JD(S.year,S.doy,S.hour);setLST(jd);
   const sun=sunAA(jd),moon=moonAA(jd),mp=moonPhase(jd),star=Math.max(.0,Math.min(1,(-sun.h-3)/9)),[t,b]=skyCol(sun.h);
   if(S.in){const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,css(t));gr.addColorStop(1,css(b));const dk=Math.max(.22,Math.min(1,(sun.h+12)/16)),gc=css([104*dk,60*dk,48*dk]),low=on('kB');
     if(low){g.fillStyle=gr;g.fillRect(0,0,W,H);objects(0,sun,moon,mp,star);g.save();g.beginPath();g.rect(0,0,W,H);RING.forEach((v,i)=>{const p=pr(v);i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1])});g.closePath();g.globalAlpha=.6;g.fillStyle=gc;g.fill('evenodd');g.restore()}
@@ -254,7 +262,7 @@ function draw(){$('yl').textContent=ystr(S.year);size();basis();epoch();const jd
   const w=(o,s)=>`azimut ${o.az.toFixed(1)}°, elevación ${o.al.toFixed(1)}° (${o.al<-.3?'bajo el horizonte':o.al<skyline(o.az)-s?'tras los cerros':'visible'})`;
   $('mn').textContent=`${mp.n}, ${(mp.k*100).toFixed(1)} % iluminada`;$('mb').textContent=magText(jd);{const k=S.year+'|'+S.doy;if(mk!==k){mk=k;$('mx').textContent=magDayText()}}$('mi').textContent='Luna: '+w(moon,.26);$('si').textContent='Sol: '+w(sun,.267);
   $('hl').textContent=hstr(S.hour);$('dl').textContent=dstr(S.year,S.doy);$('hr').value=S.hour;$('dy').max=leap(S.year)?366:365;$('dy').value=S.doy;showYear();
-  $('vi').className=S.in?'on':'';$('vo').className=S.in?'':'on';$('dirs').style.display=$('kB').style.display=S.in?'':'none';$('hint').textContent=S.in?'Estás en el centro mirando hacia arriba. Arrastra para mirar alrededor. Haz clic y usa la rueda para acercar.':'Tú estás en el centro, sobre el suelo. Arrastra para girar la esfera. Haz clic y usa la rueda para acercar.'}
+  $('vi').className=S.in?'on':'';$('vo').className=S.in?'':'on';$('dirs').style.display=$('kB').style.display=S.in?'':'none';$('hint').textContent=S.in?'Estás en el centro mirando hacia arriba. Mueve el puntero para medir y arrastra para mirar alrededor. Haz clic y usa la rueda para acercar.':'Tú estás en el centro, sobre el suelo. Mueve el puntero para medir y arrastra para girar la esfera. Haz clic y usa la rueda para acercar.'}
 let acc=0,last;function nextDay(){if(++S.doy>(leap(S.year)?366:365)){S.doy=1;S.year++}}
 function stop(){S.play=false;$('play').textContent='▶ Animar'}
 $('play').onclick=()=>{S.play=!S.play;$('play').textContent=S.play?'❚❚ Pausar':'▶ Animar';last=performance.now();if(S.play)requestAnimationFrame(loop)};
@@ -268,9 +276,37 @@ document.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{const v=b.datase
 cv.addEventListener('pointerdown',()=>cv.classList.add('act'));document.addEventListener('pointerdown',e=>e.target!==cv&&cv.classList.remove('act'));cv.addEventListener('mouseleave',()=>cv.classList.remove('act'));
 document.querySelectorAll('[data-zm]').forEach(b=>b.onclick=()=>{const f=+b.dataset.zm;if(S.in)S.fov=Math.max(15,Math.min(200,S.fov*f));else S.zoom=Math.max(.6,Math.min(5,S.zoom/f));draw()});
 let dr=null;cv.onpointerdown=e=>{dr=[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId)};cv.onpointerup=cv.onpointercancel=()=>dr=null;
-cv.onpointermove=e=>{if(!dr)return;const x=e.clientX-dr[0],y=e.clientY-dr[1];dr=[e.clientX,e.clientY];if(S.in){const k=1/K/R;S.az=mod(S.az-x*k/Math.max(.25,Math.cos(S.el*R)),360);S.el=Math.max(0,Math.min(89,S.el+y*k))}else{S.yaw=mod(S.yaw+x*.4,360);S.pit=Math.max(-89,Math.min(89,S.pit+y*.4))}draw()};
+function unpr(px,py){const x=(px-cx)/K,y=-(py-cy)/K,r=Math.hypot(x,y);let a,c;if(S.in){const t=2*Math.atan(r/2);a=Math.sin(t)/(r||1);c=Math.cos(t);if(r<1e-9)a=0}else{if(r>1)return null;a=1;c=Math.sqrt(1-r*r)}return B.f.map((v,i)=>v*c+(B.r[i]*x+B.u[i]*y)*a)}
+function measure(){if(!mp0)return;const v=unpr(...mp0);if(!v)return tip();const al=Math.asin(Math.max(-1,Math.min(1,v[2])))/R,az=mod(Math.atan2(v[0],v[1])/R,360),sk=skyline(az);
+  const a=cl*v[2]-sl*v[1],d=cl*v[1]+sl*v[2],ra=mod(Math.atan2(a*st+v[0]*ct,a*ct-v[0]*st)/R,360)/15,m=Math.round(ra*60)%1440;
+  tip(`<b>Azimut ${az.toFixed(1)}°</b><b>Elevación ${al.toFixed(1)}°</b><span>${al>=sk?(al-sk).toFixed(1)+'° sobre el cerro ('+sk.toFixed(2)+'°)':al>=0?'Tras los cerros':'Bajo el horizonte'}</span><span>AR ${Math.floor(m/60)} h ${m%60} min, Dec ${(Math.asin(Math.max(-1,Math.min(1,d)))/R).toFixed(1)}°</span>`,...mp0)}
+cv.onpointerleave=()=>{mp0=null;tip()};
+cv.onpointermove=e=>{const b=cv.getBoundingClientRect();mp0=[e.clientX-b.left,e.clientY-b.top];if(!dr){measure();return}const x=e.clientX-dr[0],y=e.clientY-dr[1];dr=[e.clientX,e.clientY];if(S.in){const k=1/K/R;S.az=mod(S.az-x*k/Math.max(.25,Math.cos(S.el*R)),360);S.el=Math.max(0,Math.min(89,S.el+y*k))}else{S.yaw=mod(S.yaw+x*.4,360);S.pit=Math.max(-89,Math.min(89,S.pit+y*.4))}draw()};
 cv.addEventListener('wheel',e=>{if(!cv.classList.contains('act'))return;e.preventDefault();const f=Math.exp(e.deltaY*.001);if(S.in)S.fov=Math.max(15,Math.min(200,S.fov*f));else S.zoom=Math.max(.6,Math.min(5,S.zoom/f));draw()},{passive:false});
-addEventListener('resize',draw);draw();
+addEventListener('resize',draw);
+const PG='e';
+/* estado compartido entre las dos páginas: viaja en el enlace y se guarda mientras la pestaña siga abierta */
+const CANON={h:{kE:'st',kN:'nm',kC:'co',kCn:'cn',kSo:'su',kH:'sp',kM:'mo',kMp:'mp',kA:'az',kT:'tp'},e:{kS:'st',kN:'nm',kC:'co',kCn:'cn',kSo:'su',kPs:'sp',kMo:'mo',kPm:'mp',kA:'az',kT:'tp'}}[PG],VIEW={h:['fov','el0'],e:['in','el','fov','yaw','pit','zoom']}[PG];
+let OLD={};
+function getState(){const L={...OLD.L},own={L:{}};document.querySelectorAll('.tg').forEach(b=>{const v=+on(b.id);CANON[b.id]?L[CANON[b.id]]=v:own.L[b.id]=v});VIEW.forEach(k=>own[k]=typeof S[k]==='number'?+S[k].toFixed(3):S[k]);if(PG==='h'){own.st=$('st').value;own.P={...P}}
+  return{...OLD,y:S.year,d:S.doy,h:+S.hour.toFixed(4),az:+(PG==='h'?S.az0:S.az).toFixed(2),spd:$('spd').value,play:S.play,L,['v_'+PG]:own}}
+const num=(v,a,b)=>typeof v==='number'&&isFinite(v)&&v>=a&&v<=b;
+function setState(o){if(!o||typeof o!=='object'||!num(o.y,-1000,3000)||!num(o.d,1,366)||!num(o.h,0,24))return false;OLD=o;S.year=Math.round(o.y);S.doy=Math.min(Math.round(o.d),leap(S.year)?366:365);S.hour=o.h;if(num(o.az,0,360))S[PG==='h'?'az0':'az']=o.az;
+  if([...$('spd').options].some(q=>q.value===o.spd))$('spd').value=o.spd;const w=o['v_'+PG]||{},L=o.L||{},wl=w.L||{};
+  VIEW.forEach(k=>{if(typeof w[k]===typeof S[k]&&(typeof w[k]!=='number'||isFinite(w[k])))S[k]=w[k]});
+  document.querySelectorAll('.tg').forEach(b=>{const v=CANON[b.id]?L[CANON[b.id]]:wl[b.id];if(v===0||v===1)setOn(b.id,v)});
+  if(PG==='h'){if([...$('st').options].some(q=>q.value===w.st))$('st').value=w.st;if(w.P)for(const k in P)if(typeof w.P[k]==='number'&&isFinite(w.P[k]))P[k]=w.P[k]}
+  if(!!o.play!==S.play)$('play').click();return true}
+const KEY='ayacucho-cielo';
+function stored(){try{return JSON.parse(sessionStorage.getItem(KEY))}catch{return null}}
+function store(){try{sessionStorage.setItem(KEY,JSON.stringify(getState()))}catch{}}
+document.querySelectorAll('nav a').forEach(a=>{const u=a.getAttribute('href');const f=()=>{a.href=u+'#'+encodeURIComponent(JSON.stringify(getState()))};a.addEventListener('pointerdown',f);a.addEventListener('click',f)});
+addEventListener('pagehide',store);
+addEventListener('pageshow',e=>{if(e.persisted&&setState(stored())){upd();showYear()}});
+{let o=null;if(location.hash.length>2){try{o=JSON.parse(decodeURIComponent(location.hash.slice(1)))}catch{}try{history.replaceState(null,'',location.pathname+location.search)}catch{}}
+if(!setState(o))setState(stored())}
+
+draw();
 </script></body></html>
 
 <!-- Licencias de terceros
